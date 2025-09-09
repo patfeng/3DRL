@@ -1,0 +1,90 @@
+<mujoco model="dual_gyroscope_balance">
+  <compiler angle="radian"/>
+  
+  <default>
+    <joint damping="0.01"/>
+    <geom friction="0.5 0.1 0.1"/>
+  </default>
+  
+  <worldbody>
+    <!-- Ground plane -->
+    <geom name="ground" type="plane" size="5 5 0.1" rgba="0.2 0.8 0.2 1"/>
+    
+    <!-- Support base (pivot point for the rod) -->
+    <body name="base" pos="0 0 0.1">
+      <geom name="base_geom" type="cylinder" size="0.2 0.05" rgba="0.5 0.5 0.5 1"/>
+      
+      <!-- Vertical balance rod with universal joint to allow tipping -->
+      <body name="rod" pos="0 0 0.05">
+        <!-- Universal joint allows tipping in both X and Y directions -->
+        <joint name="rod_tilt_x" type="hinge" axis="1 0 0" range="-1.57 1.57" damping="0.1"/>
+        <joint name="rod_tilt_y" type="hinge" axis="0 1 0" range="-1.57 1.57" damping="0.1"/>
+        
+        <!-- Rod inertial properties -->
+        <inertial pos="0 0 0.6" mass="1.0" diaginertia="0.2 0.2 0.001"/>
+        
+        <!-- Vertical rod geometry -->
+        <geom name="rod_geom" type="cylinder" size="0.02 0.6" pos="0 0 0.6" rgba="0.8 0.8 0.8 1"/>
+        
+        <!-- Shared mounting platform for both gyroscopes -->
+        <body name="gyro_mount_platform" pos="0 0 0.9">
+          <inertial pos="0 0 0" mass="0.1" diaginertia="0.005 0.005 0.005"/>
+          <geom name="platform_geom" type="box" size="0.12 0.08 0.02" rgba="0.4 0.4 0.4 1"/>
+          
+          <!-- First gyroscope (spins around X-axis) -->
+          <body name="gyro1" pos="-0.1 0 0.05">
+            <joint name="gyro1_joint" type="hinge" axis="1 0 0" range="-6.28 6.28"/>
+            <inertial pos="0 0 0" mass="0.5" diaginertia="0.005 0.01 0.01"/>
+            
+            <!-- Gyroscope rotor (spinning disk oriented perpendicular to X-axis) -->
+            <geom name="gyro1_rotor" type="cylinder" size="0.08 0.02" quat="0.707 0 0.707 0" rgba="1 0 0 1"/>
+            
+            <!-- Gyroscope frame -->
+            <geom name="gyro1_frame_1" type="cylinder" size="0.09 0.005" pos="0.025 0 0" quat="0.707 0 0.707 0" rgba="0.3 0.3 0.3 0.5"/>
+            <geom name="gyro1_frame_2" type="cylinder" size="0.09 0.005" pos="-0.025 0 0" quat="0.707 0 0.707 0" rgba="0.3 0.3 0.3 0.5"/>
+          </body>
+          
+          <!-- Second gyroscope (spins around Y-axis) -->
+          <body name="gyro2" pos="0.1 0 0.05">
+            <joint name="gyro2_joint" type="hinge" axis="0 1 0" range="-6.28 6.28"/>
+            <inertial pos="0 0 0" mass="0.5" diaginertia="0.01 0.005 0.01"/>
+            
+            <!-- Gyroscope rotor (spinning disk oriented perpendicular to Y-axis) -->
+            <geom name="gyro2_rotor" type="cylinder" size="0.08 0.02" quat="0.707 0.707 0 0" rgba="0 0 1 1"/>
+            
+            <!-- Gyroscope frame -->
+            <geom name="gyro2_frame_1" type="cylinder" size="0.09 0.005" pos="0 0.025 0" quat="0.707 0.707 0 0" rgba="0.3 0.3 0.3 0.5"/>
+            <geom name="gyro2_frame_2" type="cylinder" size="0.09 0.005" pos="0 -0.025 0" quat="0.707 0.707 0 0" rgba="0.3 0.3 0.3 0.5"/>
+          </body>
+        </body>
+        
+        <!-- Weight at top to make it unstable (like an inverted pendulum) -->
+        <body name="top_weight" pos="0 0 1.15">
+          <inertial pos="0 0 0" mass="0.3" diaginertia="0.01 0.01 0.01"/>
+          <geom name="weight_geom" type="sphere" size="0.05" rgba="0.9 0.9 0.1 1"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  
+  <!-- Actuators for controlling gyroscope spin -->
+  <actuator>
+    <motor name="gyro1_motor" joint="gyro1_joint" gear="20"/>
+    <motor name="gyro2_motor" joint="gyro2_joint" gear="20"/>
+  </actuator>
+  
+  <!-- Sensors for feedback -->
+  <sensor>
+    <!-- Rod tilt angles -->
+    <jointpos name="rod_tilt_x_pos" joint="rod_tilt_x"/>
+    <jointvel name="rod_tilt_x_vel" joint="rod_tilt_x"/>
+    <jointpos name="rod_tilt_y_pos" joint="rod_tilt_y"/>
+    <jointvel name="rod_tilt_y_vel" joint="rod_tilt_y"/>
+    
+    <!-- Gyroscope states -->
+    <jointpos name="gyro1_pos" joint="gyro1_joint"/>
+    <jointvel name="gyro1_vel" joint="gyro1_joint"/>
+    <jointpos name="gyro2_pos" joint="gyro2_joint"/>
+    <jointvel name="gyro2_vel" joint="gyro2_joint"/>
+  </sensor>
+</mujoco>
